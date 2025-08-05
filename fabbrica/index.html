@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- ========== Meta Tags ========== -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="shortcut icon" href="assets/favicon.png" type="image/x-icon">
+    <!-- ========== Title ========== -->
+    <title>La tua Fabbrica - Make More</title>
+    <!-- Bootstrap CSS -->
+    <link href="../assets/css/bootstrap.css" rel="stylesheet">
+    <!-- MakeMore CSS -->
+    <link rel="stylesheet" href="../assets/css/MakeMore.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;400;700&family=Stick+No+Bills:wght@700&display=swap" rel="stylesheet">
+    <!-- Script -->
+    <script src="../assets/js/jquery.min.js"></script>
+    <script src="../assets/js/popper.js"></script>
+    <script src="../assets/js/bootstrap.min.js"></script>
+    <script src="../assets/js/MakeMore.session.js"></script>
+    <script src="../assets/js/MakeMore.script.js"></script>
+    <script src="../assets/js/MakeMore.game.js"></script>
+</head>
+<body>
+
+    <!-- navbar -->
+    <div name="navbar" class="navbar navbar-dark bg-dark text-light fixed-top mm-navbar" style="height: max-content;">
+
+        <!-- logo e username (top left) -->
+        <div name="logo" class="mm-logo-user">
+            <img src="../assets/favicon.png" alt="Logo" height="80">
+            <img src="../assets/logo_text_white.png" alt="MakeMore" height="48">
+            <div class="mm-font-very-big">
+                <span id="username">La tua Fabbrica</span>
+                <small id="userid" class="mm-font-big text-secondary">#0</small>
+            </div>
+        </div>
+
+
+        <!-- user data (top right) -->
+        <div name="loggedUser" class="mm-user-data">
+
+            <div id="gameLog" class="m-0 text-secondary" style="overflow-x: hidden; max-width: 400px;">
+                <a href="../">Accedi</a> o <a href="../registra">Registrati</a> per giocare
+            </div>
+            
+            <div class="fw-bold m-0 mm-font-ultra-big">
+                <span id="money">0</span>
+                <small class="mm-font-very-big">$</small>
+            </div>
+
+            <!-- logoff button -->
+            <button id="logoff" class="btn btn-danger btn-sm" onclick="logoff();" disabled>
+                <img src="../assets/save.png" alt="Save" class="mb-1" height="28">
+                Salva ed esci
+            </button>
+
+        </div>
+
+    </div>
+    <!-- end navbar -->
+
+    <!-- content -->
+    <div id="content" class="mm-content" hidden>
+
+    <!-- risorse -->
+    <div id="resources" class="m-3"  style="width: 96%;">
+        <a href="../regole/" target="_blank" name="rules" class="text-end" style="position: absolute; right: 1%;">
+            Regole di gioco
+        </a>
+
+        <h1 class="mm-font-ultra-big">
+            <img src="../assets/icons/RESOURCE.png" alt="Risorse" height="64px">
+            Risorse            
+        </h1>
+
+        <div id="resourceList" class="mm-resourcelist m-auto">
+            <!-- sezione dinamicamente generata da MakeMore.script.js -->
+        </div>
+
+    </div>
+    <!-- end risorse -->
+
+    <!--prodotti-->
+    <div id="products" class="m-3 pb-5"  style="width: 96%;">
+
+        <h1 class="mm-font-ultra-big">
+            <img src="../assets/icons/PRODUCT.png" alt="Prodotti" height="64px">
+            Prodotti
+        </h1>
+
+        <div id="productSection" data-selected-prod="null" data-prod-completed="null" class="mm-productsection">
+
+                    <!-- selezione prodotto -->
+                    <span name="productSelection">
+                        <div id="productScroll" class="bg-secondary px-2 rounded-2 mm-productlist">
+                            <!--sezione dinamicamente generata da MakeMore.script.js-->
+                        </div>
+                    </span>
+                    
+                    <!-- info prodotto con progressbar -->
+                    <span name="selectedProductInfo" class="m-2 mm-productinfo">
+                        <div>
+                            <img id="selectedProdImage" src="../assets/icons/PRODUCT.png" style="height: 72px; vertical-align: top;">
+                            <span id="selectedProdName" class="ps-3 mm-productname">Seleziona un Prodotto da realizzare</span>
+                        </div>
+                        <div class="m-2">
+                            <img id="selectedProdBlueprintIcon" src="" style="height: 32px; vertical-align: text-bottom;">
+                            <span id="selectedProdResources" class="ps-2 mm-font-big">Assicurati di possedere il <img src="../assets/blueprint.png" style="height: 32px; vertical-align: text-bottom;"></img> Blueprint e verifica di avere tutte le Risorse necessarie!</span>
+                        </div>
+                        <div id="selectedProdProgress" class="progress bg-secondary rounded-1" style="height: 48px;" hidden>
+                            <div id="prodProgressbar" class="progress-bar progress-bar-striped bg-success rounded-1 text-center mm-progressbar-prod" style="width: 100%; font-size: 24px;">
+                                Avvio produzione...
+                            </div>
+                        </div>
+                        <button id="craftProdButton" class="btn btn-lg btn-dark" style="width: 280px" hidden>
+                            Avvia produzione
+                        </button>
+                        <button id="sellProdButton" class="btn btn-lg btn-success" style="width: 280px" hidden>
+                            Vendi
+                        </button>
+                    </span>
+
+        </div>
+
+    </div>
+
+    </div>
+    <!-- end content -->
+
+</body>
+</html>

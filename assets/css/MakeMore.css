@@ -1,0 +1,118 @@
+body {
+    background-color: antiquewhite;
+    font-family: 'Oswald', sans-serif;
+}
+h1 {
+    font-family: 'Stick No Bills', sans-serif;
+    font-size: 32px;
+}
+.mm-font-title {
+    font-family: 'Stick No Bills', sans-serif;
+}
+.mm-font-big {
+    font-size: 24px;
+}
+.mm-font-very-big {
+    font-size: 36px;
+}
+.mm-font-ultra-big {
+    font-size: 52px;
+}
+div.mm-print {
+    height: 32px;
+}
+.mm-content {
+    top: 180px;
+    position: relative;
+}
+.mm-resourcelist {
+    display: flex;
+    flex-flow: row wrap;
+    flex-shrink: 0;
+}
+.mm-resource {
+    display: flex;
+    flex-grow: 1;
+    justify-content: center;
+}
+.mm-productsection {
+    display: flex;
+}
+.mm-productlist {
+    max-height: 300px;
+    overflow-y: scroll;
+    overflow-x: hidden;
+}
+.mm-product:hover {
+    background-color: white;
+}
+.mm-productname {
+    font-size: 52px;
+}
+.mm-productinfo {
+    width: inherit;
+    flex-grow: 1;
+}
+.mm-progressbar-res {
+    min-width: 32px;
+}
+.mm-progressbar-prod {
+    min-width: 64px;
+}
+.mm-res-button {
+    width: 160px;
+}
+.mm-blueprint-button {
+    width: 190px;
+}
+.mm-bg {
+    background-color: antiquewhite;
+}
+
+
+@media screen and (min-width: 800px) {
+    .mm-logo-user {
+        position: relative;
+        left: 1%;
+    }
+    .mm-user-data {
+        text-align: right;
+        position: relative;
+        right: 1%;
+    }
+    .mm-productinfo {
+        padding-left: 24px;
+    }
+}
+
+/* Sotto gli 800px orizzontali diverso stile*/
+@media screen and (max-width: 799px) {
+    .mm-logo-user {
+        position: relative;
+    }
+    .mm-logo-user > img {
+        display: none;
+    }
+    .mm-user-data {
+        position: relative;
+    }
+    .mm-navbar {
+        text-align: center;
+        display: flex;
+        flex-flow: column;
+        flex-shrink: 0;
+    }
+    .mm-content {
+        top: 234px;
+    }
+    .mm-productsection {
+        display: flex;
+        flex-flow: column;
+    }
+    .mm-productlist {
+        max-height: 230px;
+    }
+    .mm-productname {
+        font-size: 36px;
+    }
+}
