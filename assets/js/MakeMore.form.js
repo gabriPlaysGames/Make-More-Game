@@ -1,33 +1,15 @@
 $(document).ready(function() {
-
-    //controllo utente già autenticato
-    if (sessionStorage.getItem("USER_userid")) {
-        console.log("user authenticated");
-        alert("Sei già autenticato, "+sessionStorage.getItem("USER_username")+"! Non devi accedere di nuovo." );
-        location.replace("fabbrica");
-        return true;
+    function updateButtons() {
+        const hasUsername = $('#user').val().trim() !== "";
+        $('#loginButton').prop('disabled', !hasUsername);
+        $('#resetButton').prop('disabled', !hasUsername);
+        $('#user').removeClass("border-danger");
     }
 
-    sessionStorage.clear();
-
-    //toggle button when inputs all empty
-    $('.form-control').on('input change', function() {
-
-        $(this).removeClass("border-danger");
-
-        if (!hasEmpty()) {
-            $(":submit").prop('disabled', false);
-        } else {
-            $(":submit").prop('disabled', true);
-        }
+    $('#user').on('input change', updateButtons);
+    $('#formLogin').on('submit', function(event) {
+        event.preventDefault();
+        login();
     });
-
+    updateButtons();
 });
-
-function hasEmpty() {
-    var empty = false;
-    $('.form-control').each(function() {
-        if ($(this).val() == "" ) empty = true;
-    });
-    return empty;
-}

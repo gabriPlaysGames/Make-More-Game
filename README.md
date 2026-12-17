@@ -1,2 +1,3 @@
 # Make-More-Game
-University project for a Web Languages and Technologies course
+
+Static browser game deployable to GitHub Pages. Player profiles and game progress are stored in the browser's local storage; no server or database is required.

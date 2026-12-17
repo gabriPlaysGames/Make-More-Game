@@ -1,7 +1,10 @@
 $(document).ready(function() {
 
     //controllo utente autenticato (aggiunge info in top-right)
-    if(!loadPlayerInfo()) return false;
+    if(!loadPlayerInfo()) {
+        location.replace("../");
+        return false;
+    }
 
     //risorse 
     if(!downloadResources()) $('#resourceList').text("Errore nel download delle Risorse");
@@ -31,28 +34,21 @@ $(document).ready(function() {
 
 })
 
-window.onbeforeunload = function(e) {
-    //ultimo accesso pagina(per refresh)
-    sessionStorage.setItem("USER_ultimoAccesso", new Date());
-
-    //se utente autenticato (sessionStorage non vuota) avviso chiudi/refresh
-    if (sessionStorage.getItem("USER_userid")) {
-        e.returnValue = 'onbeforeunload';
-        saveGame();
-    }
+window.onbeforeunload = function() {
+    if (playerStorage.getItem("USER_userid")) saveGame();
 };
 
 function loadPlayerInfo() {
-    if (sessionStorage.getItem("USER_userid")) {
+    if (playerStorage.getItem("USER_userid")) {
         console.log("user authenticated. adding info...");
 
-        $('#username').text("Fabbrica di "+sessionStorage.getItem("USER_username"));
-        $('#userid').text("#"+sessionStorage.getItem("USER_userid"));
-        $('#money').text(sessionStorage.getItem("USER_patrimonio"));
-        if (sessionStorage.getItem("USER_ultimoAccesso") == -1)
+        $('#username').text("Fabbrica di "+playerStorage.getItem("USER_username"));
+        $('#userid').text("locale");
+        $('#money').text(playerStorage.getItem("USER_patrimonio"));
+        if (playerStorage.getItem("USER_ultimoAccesso") == -1)
             gameLog("Benvenuto a Make More!");
         else
-            gameLog("Sei stato offline per "+offlineTime(sessionStorage.getItem("USER_ultimoAccesso"))+" secondi");
+            gameLog("Sei stato offline per "+offlineTime(playerStorage.getItem("USER_ultimoAccesso"))+" secondi");
         $('#logoff').prop('disabled', false);
         
         console.log("added user info");
@@ -64,7 +60,7 @@ function loadPlayerInfo() {
 function buildResourceList() {
     console.log("building resources view...");
 
-    for (const [res_id, res_data] of Object.entries(JSON.parse(sessionStorage.getItem("RESOURCES")))) {
+    for (const [res_id, res_data] of Object.entries(JSON.parse(playerStorage.getItem("RESOURCES")))) {
         //RESOURCES['res_id'] = res_data;
         //res_data = ['id_ris', 'nome_ris', 'costo', 'costo_incr', 'valore', 'produzione', 'produzione_incr', 'tempo', 'magazzino', 'livello', 'progress']
 
@@ -233,10 +229,10 @@ function buildResourceList() {
 function buildProductList() {
     console.log("building products view...");
 
-    var BLUEPRINTS= JSON.parse(sessionStorage.getItem("BLUEPRINTS"));
-    var RESOURCES=JSON.parse(sessionStorage.getItem("RESOURCES"));
+    var BLUEPRINTS= JSON.parse(playerStorage.getItem("BLUEPRINTS"));
+    var RESOURCES=JSON.parse(playerStorage.getItem("RESOURCES"));
 
-    for(const [prod_id, prod_data] of Object.entries(JSON.parse(sessionStorage.getItem("PRODUCTS")))){
+    for(const [prod_id, prod_data] of Object.entries(JSON.parse(playerStorage.getItem("PRODUCTS")))){
         //PRODUCTS['prod_id']= prod_data;
         //prod_data= ['id_prod', 'nome_prod', 'costo', 'valore', 'tempo', 'progress'];
 
@@ -313,7 +309,7 @@ function buildProductList() {
 }
 
 function findProductProgress() {
-    for (const [prod_id, prod_data] of Object.entries(JSON.parse(sessionStorage.getItem("PRODUCTS")))) {
+    for (const [prod_id, prod_data] of Object.entries(JSON.parse(playerStorage.getItem("PRODUCTS")))) {
         if (prod_data["progress"] != "comprare" && prod_data["progress"] > 0) {
             $("#productSection").attr("data-selected-prod", prod_id);
             return prod_id;
@@ -326,17 +322,17 @@ function findProductProgress() {
 
 function loadResourcesProgress(){ //ultima posizione della progressBar
     
-    if (sessionStorage.getItem("USER_ultimoAccesso") == -1) {
+    if (playerStorage.getItem("USER_ultimoAccesso") == -1) {
         console.log("New user, no loading progress needed");
         return
     };
     
     const progressBar = document.getElementsByClassName('mm-progressbar-res');
-    var offTime = offlineTime(sessionStorage.getItem("USER_ultimoAccesso"));
+    var offTime = offlineTime(playerStorage.getItem("USER_ultimoAccesso"));
 
     for(let i=0;i<progressBar.length;i++){
         let res_id=progressBar[i].getAttribute("data-id-ris");
-        var RESOURCES = JSON.parse(sessionStorage.getItem("RESOURCES"));
+        var RESOURCES = JSON.parse(playerStorage.getItem("RESOURCES"));
         let res_data = RESOURCES[res_id];
         //res_data = ['id_ris', 'nome_ris', 'costo', 'costo_incr', 'valore', 'produzione', 'produzione_incr', 'tempo', 'magazzino', 'livello', 'progress']
         
@@ -358,9 +354,6 @@ function loadResourcesProgress(){ //ultima posizione della progressBar
                     $("#RES_stock_"+res_data["id_ris"]).removeClass("text-info");
                 }, 3000);
 
-                //aggiungo al db
-                console.log("sending adding offline resources data to db for "+res_id);
-                saveResourceStock(res_data["id_ris"],res_data["magazzino"]);
             }
 
             let addedTime = Math.trunc((newProgressPercent/100)*res_data["tempo"]);
@@ -372,14 +365,14 @@ function loadResourcesProgress(){ //ultima posizione della progressBar
 
             res_data["progress"] = addedTime;
             RESOURCES[res_id] = res_data;
-            sessionStorage.setItem("RESOURCES", JSON.stringify(RESOURCES));
+            playerStorage.setItem("RESOURCES", JSON.stringify(RESOURCES));
         }
     }
 }
 
 function loadProductProgress(){//ultima posizione della progressBar
     
-    if (sessionStorage.getItem("USER_ultimoAccesso") == -1) {
+    if (playerStorage.getItem("USER_ultimoAccesso") == -1) {
         console.log("New user, no loading progress");
         return;
     };
@@ -390,11 +383,11 @@ function loadProductProgress(){//ultima posizione della progressBar
         return;
     }
     
-    let PRODUCTS = JSON.parse(sessionStorage.getItem("PRODUCTS"));
+    let PRODUCTS = JSON.parse(playerStorage.getItem("PRODUCTS"));
     let prod_data = PRODUCTS[prod_id];
     //prod_data = ['id_prod', 'nome_prod', 'costo_prod', 'valore_prod', 'tempo_prod', 'progress']
 
-    var offTime = offlineTime(sessionStorage.getItem("USER_ultimoAccesso"));
+    var offTime = offlineTime(playerStorage.getItem("USER_ultimoAccesso"));
     let offlineProgress = (prod_data["progress"] + offTime) / prod_data["tempo_prod"];
         
     //prodotto completato
@@ -424,7 +417,7 @@ function loadProductProgress(){//ultima posizione della progressBar
         
     prod_data["progress"] = addedTime;
     PRODUCTS[prod_id] = prod_data;
-    sessionStorage.setItem("PRODUCTS", JSON.stringify(PRODUCTS));
+    playerStorage.setItem("PRODUCTS", JSON.stringify(PRODUCTS));
 
 }
 
@@ -474,7 +467,7 @@ function startResourceProgress(){
         for(let i=0;i<progressBar.length;i++){
             let res_id=progressBar[i].getAttribute("data-id-ris");
             
-            let RESOURCES = JSON.parse(sessionStorage.getItem("RESOURCES"));
+            let RESOURCES = JSON.parse(playerStorage.getItem("RESOURCES"));
             let res_data = RESOURCES[res_id];
             //res_data = ['id_ris', 'nome_ris', 'costo', 'costo_incr', 'valore', 'produzione', 'produzione_incr', 'tempo', 'magazzino', 'livello', 'progress']
 
@@ -495,10 +488,6 @@ function startResourceProgress(){
                         $("#RES_stock_"+res_data["id_ris"]).removeClass("text-success");
                     }, 500);
 
-                    //aggiorna/inserisce dati nel db
-                    console.log("sending adding resources data to db for "+res_id);
-                    saveResourceStock(res_data["id_ris"],res_data["magazzino"]);
-
                     updateCraftButtonList();
                 }
 
@@ -512,7 +501,7 @@ function startResourceProgress(){
 
                 res_data["progress"]= currProgress;
                 RESOURCES[res_id] = res_data;
-                sessionStorage.setItem("RESOURCES", JSON.stringify(RESOURCES));
+                playerStorage.setItem("RESOURCES", JSON.stringify(RESOURCES));
                 
             }
         }
@@ -526,7 +515,7 @@ function startProductProgress(){
     
     $("#productSection").attr("data-prod-completed", "false");
 
-    var PRODUCTS = JSON.parse(sessionStorage.getItem("PRODUCTS"));
+    var PRODUCTS = JSON.parse(playerStorage.getItem("PRODUCTS"));
     var prod_data = PRODUCTS[prod_id];
     //prod_data = ['id_prod', 'nome_prod', 'costo_prod', 'valore_prod', 'tempo_prod', 'progress']
     
@@ -556,16 +545,16 @@ function startProductProgress(){
             console.log(prod_id+" completed");
         }
             
-        //aggiorna sessionStorage
+        //aggiorna i dati salvati localmente
         prod_data["progress"]= currProgress;
         PRODUCTS[prod_id] = prod_data;
-        sessionStorage.setItem("PRODUCTS", JSON.stringify(PRODUCTS));
+        playerStorage.setItem("PRODUCTS", JSON.stringify(PRODUCTS));
 
     }, 1000);
 }
 
 function updateBuyButtons() {
-	var user_money = sessionStorage.getItem("USER_patrimonio");
+	var user_money = playerStorage.getItem("USER_patrimonio");
 
 	$("button[name*='buy_btn']").each(function() {//bottoni di acquisto risorse e blueprint
 		var btn_cost = $(this).attr("data-buy-cost");
@@ -580,7 +569,7 @@ function updateBuyButtons() {
 }
 
 function updateSellButtons() {
-	var RESOURCES = JSON.parse(sessionStorage.getItem("RESOURCES"));
+	var RESOURCES = JSON.parse(playerStorage.getItem("RESOURCES"));
 
 	$("button[name*='sell_btn']").each(function() {
         var resource = RESOURCES[$(this).attr("data-id-ris")];
@@ -598,9 +587,9 @@ function updateSellButtons() {
 }
 
 function updateCraftButtonList() {
-    const PRODUCTS = JSON.parse(sessionStorage.getItem("PRODUCTS"));
-    const BLUEPRINTS = JSON.parse(sessionStorage.getItem("BLUEPRINTS"));
-    const RESOURCES = JSON.parse(sessionStorage.getItem("RESOURCES"));
+    const PRODUCTS = JSON.parse(playerStorage.getItem("PRODUCTS"));
+    const BLUEPRINTS = JSON.parse(playerStorage.getItem("BLUEPRINTS"));
+    const RESOURCES = JSON.parse(playerStorage.getItem("RESOURCES"));
 
     const selection = $('#productSection').attr("data-selected-prod");
     if (selection == 'null') return;
@@ -633,7 +622,7 @@ function updateCraftButtonList() {
 
 function updateProdList() {
 
-    var PRODUCTS = JSON.parse(sessionStorage.getItem("PRODUCTS"));
+    var PRODUCTS = JSON.parse(playerStorage.getItem("PRODUCTS"));
     var selection = $('#productSection').attr("data-selected-prod");
     if (selection == 'null') return;
 
@@ -665,7 +654,7 @@ function updateProdList() {
 
 function updateProdSection() {
 
-    var PRODUCTS = JSON.parse(sessionStorage.getItem("PRODUCTS"));
+    var PRODUCTS = JSON.parse(playerStorage.getItem("PRODUCTS"));
     var selection = $('#productSection').attr("data-selected-prod");
     if (selection == 'null') return;
 

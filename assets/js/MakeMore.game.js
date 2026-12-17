@@ -1,8 +1,8 @@
 function upgradeResource(res_id) {
     console.log("upgrading "+res_id+"...");
 
-    let user_money = sessionStorage.getItem("USER_patrimonio");
-    let RESOURCES = JSON.parse(sessionStorage.getItem("RESOURCES"));
+    let user_money = playerStorage.getItem("USER_patrimonio");
+    let RESOURCES = JSON.parse(playerStorage.getItem("RESOURCES"));
     let res_data = RESOURCES[res_id];
     //res_data = ['id_ris', 'nome_ris', 'costo', 'costo_incr', 'valore', 'produzione', 'produzione_incr', 'tempo', 'magazzino', 'livello', 'progress']
 
@@ -26,13 +26,13 @@ function upgradeResource(res_id) {
     }
 
 
-    //aggiorna/inserisce dati in sessionStorage
+    //aggiorna/inserisce dati salvati localmente
     //patrimonio
-    sessionStorage.setItem("USER_patrimonio", user_money - buycost);
+    playerStorage.setItem("USER_patrimonio", user_money - buycost);
     //livello
     res_data["livello"] += 1;
     RESOURCES[res_id] = res_data;
-    sessionStorage.setItem("RESOURCES", JSON.stringify(RESOURCES));
+    playerStorage.setItem("RESOURCES", JSON.stringify(RESOURCES));
 
     //aggiorna elementi pagina
     if (res_data["livello"]==1) {
@@ -50,7 +50,7 @@ function upgradeResource(res_id) {
     $('#RES_progress_'+res_data["id_ris"]).removeClass("bg-secondary");
     $('#RES_progress_'+res_data["id_ris"]).addClass("bg-success");
     $("#RES_amount_"+res_data["id_ris"]).text("+"+newamount).addClass("text-success");
-    $("#money").text(sessionStorage.getItem("USER_patrimonio")).addClass("text-danger");
+    $("#money").text(playerStorage.getItem("USER_patrimonio")).addClass("text-danger");
     updateBuyButtons();
 
     //color animation
@@ -63,8 +63,6 @@ function upgradeResource(res_id) {
 
     gameLog("Hai investito "+buycost+" $ nella risorsa "+res_data["nome_ris"]);
 
-    //aggiorna/inserisce dati nel db anche se chiudi la pagina
-    saveResourceUpgrade(res_data["id_ris"], res_data["livello"]);
 }
 
 function sellResource(res_id, res_amount) {//res_amount=quantita scelta da vendere
@@ -72,8 +70,8 @@ function sellResource(res_id, res_amount) {//res_amount=quantita scelta da vende
 
     console.log("selling "+res_amount+" unit/s of "+res_id);
 
-    let user_money = parseInt(sessionStorage.getItem("USER_patrimonio"));
-    let RESOURCES = JSON.parse(sessionStorage.getItem("RESOURCES"));
+    let user_money = parseInt(playerStorage.getItem("USER_patrimonio"));
+    let RESOURCES = JSON.parse(playerStorage.getItem("RESOURCES"));
     let res_data = RESOURCES[res_id];
     //res_data = ['id_ris', 'nome_ris', 'costo', 'costo_incr', 'valore', 'produzione', 'produzione_incr', 'tempo', 'magazzino', 'livello', 'progress']
 
@@ -90,19 +88,19 @@ function sellResource(res_id, res_amount) {//res_amount=quantita scelta da vende
         return false;
     }
 
-    //aggiorna/inserisce dati in sessionStorage
+    //aggiorna/inserisce dati salvati localmente
     //patrimonio
-    sessionStorage.setItem("USER_patrimonio", user_money + sellvalue);
+    playerStorage.setItem("USER_patrimonio", user_money + sellvalue);
     //livello
     res_data["magazzino"]=newstock;
     RESOURCES[res_id] = res_data;
-    sessionStorage.setItem("RESOURCES", JSON.stringify(RESOURCES));
+    playerStorage.setItem("RESOURCES", JSON.stringify(RESOURCES));
 
     //aggiorna elementi pagina
     $("#RES_stock_"+res_data["id_ris"]).text("Magazzino: "+res_data["magazzino"]).addClass("text-danger");
     $("button[name*='sell_btn'][data-id-ris*='"+res_id+"']").attr("data-sell-amount", 1);
     $("#RES_sell_amount_"+res_data["id_ris"]).attr("max", res_data["magazzino"]).val(1);
-    $("#money").text(sessionStorage.getItem("USER_patrimonio")).addClass("text-success");
+    $("#money").text(playerStorage.getItem("USER_patrimonio")).addClass("text-success");
     updateBuyButtons();
 
     //color animation
@@ -113,17 +111,14 @@ function sellResource(res_id, res_amount) {//res_amount=quantita scelta da vende
 
     gameLog("Hai venduto "+res_amount+" unità di "+res_data["nome_ris"]+", guadagni "+sellvalue+" $!");
 
-    //aggiorna/inserisce dati nel db anche se chiudi la pagina
-    saveResourceSell(res_data["id_ris"], res_data["magazzino"]);
 }
 
 //funzioni per bottoni prodotti 
-//acquisto prodotto=>non esiste la tupla in prodottiposseduti(db)
 function buyProduct(prod_id) {
     console.log("buying "+prod_id+"...");
 
-    let user_money = sessionStorage.getItem("USER_patrimonio");
-    let PRODUCTS = JSON.parse(sessionStorage.getItem("PRODUCTS"));
+    let user_money = playerStorage.getItem("USER_patrimonio");
+    let PRODUCTS = JSON.parse(playerStorage.getItem("PRODUCTS"));
     let prod_data = PRODUCTS[prod_id];
     //prod_data = ['id_prod', 'nome_prod', 'costo_prod', 'valore_prod', 'tempo_prod', 'progress']
 
@@ -145,18 +140,15 @@ function buyProduct(prod_id) {
         return false;
     }
 
-    //aggiorna/inserisce dati in sessionStorage
+    //aggiorna/inserisce dati salvati localmente
     //patrimonio
-    sessionStorage.setItem("USER_patrimonio", user_money - buycost);
+    playerStorage.setItem("USER_patrimonio", user_money - buycost);
     prod_data["progress"]=0;
     PRODUCTS[prod_id] = prod_data;
-    sessionStorage.setItem("PRODUCTS", JSON.stringify(PRODUCTS));
-
-    //aggiorna db
-    saveProductBuy(prod_data["id_prod"]);
+    playerStorage.setItem("PRODUCTS", JSON.stringify(PRODUCTS));
 
     //aggiorna elementi pagina
-    $("#money").text(sessionStorage.getItem("USER_patrimonio")).addClass("text-danger");
+    $("#money").text(playerStorage.getItem("USER_patrimonio")).addClass("text-danger");
     updateBuyButtons();
     updateProdList();
     updateProdSection();
@@ -169,7 +161,7 @@ function buyProduct(prod_id) {
     gameLog("Hai acquistato a "+buycost+" $ il Blueprint per "+prod_data["nome_prod"]);
 }
 
-//creazione prodotto=>esiste la tupla in prodottiposseduti(db) e richiede un numero di risorse
+//creazione prodotto: richiede un numero di risorse
 function craftProduct() {
     const prod_id = $('#productSection').attr("data-selected-prod");
     if (prod_id == "null") {
@@ -179,12 +171,12 @@ function craftProduct() {
 
     console.log("crafting a unit of "+prod_id);
 
-    let BLUEPRINTS = JSON.parse(sessionStorage.getItem("BLUEPRINTS"));
+    let BLUEPRINTS = JSON.parse(playerStorage.getItem("BLUEPRINTS"));
     let prod_blueprint = BLUEPRINTS[prod_id];
-    let PRODUCTS = JSON.parse(sessionStorage.getItem("PRODUCTS"));
+    let PRODUCTS = JSON.parse(playerStorage.getItem("PRODUCTS"));
     let prod_data = PRODUCTS[prod_id];
     //prod_data = ['id_prod', 'nome_prod', 'costo_prod', 'valore_prod', 'tempo_prod', 'progress']
-    let RESOURCES = JSON.parse(sessionStorage.getItem("RESOURCES"));
+    let RESOURCES = JSON.parse(playerStorage.getItem("RESOURCES"));
     //res_data = ['id_ris', 'nome_ris', 'costo', 'costo_incr', 'valore', 'produzione', 'produzione_incr', 'tempo', 'magazzino', 'livello', 'progress']
 
 
@@ -240,13 +232,10 @@ function craftProduct() {
             let newstock = res_data["magazzino"] - res_amount;//quantita magazzino dopo costruzione >=0
             gameLogText+=res_amount+" "+res_data["nome_ris"]+", ";
 
-            //aggiorna/inserisce dati in sessionStorage
+            //aggiorna/inserisce dati salvati localmente
             res_data["magazzino"]=newstock;
             //prod_data["progress"]=0;
             RESOURCES[res_id] = res_data;
-
-            //aggiorna dati nel db 
-            saveResourceStock(res_data["id_ris"], res_data["magazzino"]);
 
             //aggiorna elementi pagina
             $("#RES_stock_"+res_data["id_ris"]).text("Magazzino: "+res_data["magazzino"]).addClass("text-danger");
@@ -257,11 +246,11 @@ function craftProduct() {
             }, 500);
 
         }
-        //aggiorna tutti i valori nel sessionStorage
+        //aggiorna tutti i valori salvati localmente
         prod_data["progress"]=1;
         PRODUCTS[prod_id] = prod_data;
-        sessionStorage.setItem("PRODUCTS", JSON.stringify(PRODUCTS));
-        sessionStorage.setItem("RESOURCES", JSON.stringify(RESOURCES));
+        playerStorage.setItem("PRODUCTS", JSON.stringify(PRODUCTS));
+        playerStorage.setItem("RESOURCES", JSON.stringify(RESOURCES));
 
         updateProdList();
         updateProdSection();
@@ -274,7 +263,7 @@ function craftProduct() {
 
 }
 
-//vendita prodotto=>esiste la tupla in prodottiposseduti(db) e si attiva quando finisce progressbar
+//vendita prodotto: si attiva quando finisce la progressbar
 function sellProduct() {
     const prod_id = $('#productSection').attr("data-selected-prod");
     if (prod_id == "null") {
@@ -284,25 +273,22 @@ function sellProduct() {
     $("#productSection").attr("data-prod-completed", "null");
     console.log("selling a unit of "+prod_id);
 
-    let user_money = parseInt(sessionStorage.getItem("USER_patrimonio"));
-    let PRODUCTS = JSON.parse(sessionStorage.getItem("PRODUCTS"));
+    let user_money = parseInt(playerStorage.getItem("USER_patrimonio"));
+    let PRODUCTS = JSON.parse(playerStorage.getItem("PRODUCTS"));
     let prod_data = PRODUCTS[prod_id];
     //prod_data = ['id_prod', 'nome_prod', 'costo_prod', 'valore_prod', 'tempo_prod', 'progress']
 
     let sellvalue = prod_data["valore_prod"];
 
-    //aggiorna/inserisce dati in sessionStorage
+    //aggiorna/inserisce dati salvati localmente
     //patrimonio
-    sessionStorage.setItem("USER_patrimonio", user_money + sellvalue);
+    playerStorage.setItem("USER_patrimonio", user_money + sellvalue);
     prod_data["progress"]=0;
     PRODUCTS[prod_id] = prod_data;
-    sessionStorage.setItem("PRODUCTS", JSON.stringify(PRODUCTS));
-
-    //aggiorna db
-    saveProductSell(prod_data["id_prod"]);
+    playerStorage.setItem("PRODUCTS", JSON.stringify(PRODUCTS));
 
     //aggiorna elementi pagina
-    $("#money").text(sessionStorage.getItem("USER_patrimonio")).addClass("text-success");
+    $("#money").text(playerStorage.getItem("USER_patrimonio")).addClass("text-success");
     updateBuyButtons();
     updateProdList();
     updateProdSection();

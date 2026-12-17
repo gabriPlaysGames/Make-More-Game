@@ -1,339 +1,145 @@
-function login() {
+const DEFAULT_RESOURCES = {
+    res_1: { id_ris: 1, nome_ris: "Chiodi", costo: 100, costo_incr: 120, valore: 5, produzione: 5, produzione_incr: 2, tempo: 40, magazzino: 0, livello: 0, progress: 0 },
+    res_2: { id_ris: 2, nome_ris: "Assi di Legno", costo: 2220, costo_incr: 120, valore: 7, produzione: 2, produzione_incr: 2, tempo: 50, magazzino: 0, livello: 0, progress: 0 },
+    res_3: { id_ris: 3, nome_ris: "Assi di Ferro", costo: 2260, costo_incr: 135, valore: 10, produzione: 2, produzione_incr: 2, tempo: 70, magazzino: 0, livello: 0, progress: 0 },
+    res_4: { id_ris: 4, nome_ris: "Colla", costo: 2340, costo_incr: 130, valore: 12, produzione: 1, produzione_incr: 1, tempo: 90, magazzino: 0, livello: 0, progress: 0 },
+    res_5: { id_ris: 5, nome_ris: "Bulloni", costo: 2240, costo_incr: 120, valore: 5, produzione: 5, produzione_incr: 2, tempo: 40, magazzino: 0, livello: 0, progress: 0 },
+    res_6: { id_ris: 6, nome_ris: "Vetro", costo: 2600, costo_incr: 135, valore: 12, produzione: 1, produzione_incr: 1, tempo: 60, magazzino: 0, livello: 0, progress: 0 },
+    res_7: { id_ris: 7, nome_ris: "Mattoni", costo: 3000, costo_incr: 130, valore: 5, produzione: 3, produzione_incr: 2, tempo: 40, magazzino: 0, livello: 0, progress: 0 },
+    res_9: { id_ris: 9, nome_ris: "Cuoio", costo: 3200, costo_incr: 130, valore: 10, produzione: 2, produzione_incr: 2, tempo: 100, magazzino: 0, livello: 0, progress: 0 },
+    res_10: { id_ris: 10, nome_ris: "Colore", costo: 2900, costo_incr: 125, valore: 7, produzione: 1, produzione_incr: 1, tempo: 80, magazzino: 0, livello: 0, progress: 0 },
+    res_11: { id_ris: 11, nome_ris: "Assi di Acciaio", costo: 2300, costo_incr: 150, valore: 15, produzione: 2, produzione_incr: 1, tempo: 140, magazzino: 0, livello: 0, progress: 0 },
+    res_12: { id_ris: 12, nome_ris: "Plastica", costo: 2400, costo_incr: 130, valore: 10, produzione: 3, produzione_incr: 1, tempo: 180, magazzino: 0, livello: 0, progress: 0 },
+    res_13: { id_ris: 13, nome_ris: "Carta", costo: 2700, costo_incr: 135, valore: 7, produzione: 5, produzione_incr: 2, tempo: 100, magazzino: 0, livello: 0, progress: 0 }
+};
 
-    console.log("logging in...");
+const DEFAULT_PRODUCTS = {
+    prod_1: { id_prod: 1, nome_prod: "Casa", costo_prod: 50000, valore_prod: 28000, tempo_prod: 3600, progress: "comprare" },
+    prod_2: { id_prod: 2, nome_prod: "Tavolo", costo_prod: 15000, valore_prod: 900, tempo_prod: 1400, progress: "comprare" },
+    prod_3: { id_prod: 3, nome_prod: "Finestre", costo_prod: 11000, valore_prod: 450, tempo_prod: 800, progress: "comprare" },
+    prod_4: { id_prod: 4, nome_prod: "Specchi", costo_prod: 5000, valore_prod: 90, tempo_prod: 700, progress: "comprare" },
+    prod_6: { id_prod: 6, nome_prod: "Quadri", costo_prod: 7000, valore_prod: 500, tempo_prod: 1100, progress: "comprare" },
+    prod_7: { id_prod: 7, nome_prod: "Divani", costo_prod: 35000, valore_prod: 3700, tempo_prod: 2300, progress: "comprare" },
+    prod_8: { id_prod: 8, nome_prod: "Bottiglie di Plastica", costo_prod: 5000, valore_prod: 700, tempo_prod: 180, progress: "comprare" },
+    prod_9: { id_prod: 9, nome_prod: "Bottiglie di Vetro", costo_prod: 6000, valore_prod: 900, tempo_prod: 540, progress: "comprare" },
+    prod_10: { id_prod: 10, nome_prod: "Lampadine", costo_prod: 10000, valore_prod: 180, tempo_prod: 600, progress: "comprare" },
+    prod_11: { id_prod: 11, nome_prod: "Vestito", costo_prod: 5000, valore_prod: 500, tempo_prod: 750, progress: "comprare" },
+    prod_13: { id_prod: 13, nome_prod: "Borsa", costo_prod: 15000, valore_prod: 390, tempo_prod: 600, progress: "comprare" },
+    prod_14: { id_prod: 14, nome_prod: "Libro", costo_prod: 10000, valore_prod: 600, tempo_prod: 500, progress: "comprare" }
+};
 
-    //disattiva bottone mentre verifica login
-    $(":submit").prop('disabled', true);
-    //raccogli dati da form
-    var data = $('#formLogin').serialize();
-    //pulisci spazio di stampa
-    $('#print').text("Accesso in corso");
-    $('#print').removeClass("text-danger");
-    $('#print').removeClass("text-success");
+const DEFAULT_BLUEPRINTS = {
+    prod_1: { res_1: 1500, res_2: 150, res_5: 1500, res_7: 1000, res_10: 40, res_11: 80 },
+    prod_2: { res_1: 50, res_2: 50, res_3: 10, res_4: 3, res_5: 25 },
+    prod_3: { res_1: 25, res_3: 3, res_4: 5, res_5: 10, res_6: 10 },
+    prod_4: { res_2: 4, res_6: 5 },
+    prod_6: { res_6: 5, res_10: 20, res_13: 20 },
+    prod_7: { res_1: 200, res_2: 40, res_3: 20, res_4: 5, res_5: 200, res_9: 70 },
+    prod_8: { res_12: 60 },
+    prod_9: { res_6: 50 },
+    prod_10: { res_1: 10, res_5: 10, res_6: 5 },
+    prod_11: { res_9: 30, res_10: 20 },
+    prod_13: { res_4: 5, res_9: 20, res_10: 10 },
+    prod_14: { res_4: 5, res_9: 10, res_13: 50 }
+};
 
-    //richiesta di accesso Ajax
-    $.ajax({
-        url: 'inc/login.inc.php',
-        type: 'POST',
-        data: data
-    }).done(function(res) {
-        
-        console.log("ajax response received");
-        res = JSON.parse(res);
-
-        switch (res['msg']) {
-            //errors
-            case 'deviregistrarti':
-                $('#print').text("Account non trovato");
-                $('#print').addClass("text-danger");
-                $('#user').addClass("border-danger");
-                $('#pwd').addClass("border-danger");
-                return false;
-            case 'campivuoti':
-                $('#print').text("Inserire dei dati");
-                $('#print').addClass("text-danger");
-                $('#user').addClass("border-danger");
-                $('#pwd').addClass("border-danger");
-                return false;
-            case 'passwordsbagliata':
-                $('#print').text("Password errata");
-                $('#print').addClass("text-danger");
-                $('#pwd').addClass("border-danger");
-                return false;
-            //success
-            case 'success':
-                console.log("login done. downloading user data...");
-                $('#print').text("Accesso effettuato");
-                $('#print').addClass("text-success");
-                //download in sessionStorage
-                sessionStorage.setItem("USER_userid", res['userid']);
-                sessionStorage.setItem("USER_username", res['username']);
-                sessionStorage.setItem("USER_patrimonio", res['patrimonio']);
-                sessionStorage.setItem("USER_ultimoAccesso", lastAccess(res['ultimoAccesso']));
-                //sessionStorage.setItem("DEBUG_tempoOffline", offlineTime(res['ultimoAccesso']));
-                //sessionStorage.setItem("DEBUG_dataAccesso", new Date()); //debug
-
-                console.log("user data downloaded in sessionStorage");
-                location.replace("fabbrica");
-                return true;
-            default:
-                alert(res);
-                break;
+let activePlayerPrefix = "";
+const playerStorage = {
+    getItem(key) {
+        return localStorage.getItem(activePlayerPrefix + key);
+    },
+    setItem(key, value) {
+        localStorage.setItem(activePlayerPrefix + key, value);
+    },
+    clear() {
+        for (let index = localStorage.length - 1; index >= 0; index--) {
+            const key = localStorage.key(index);
+            if (key && key.startsWith(activePlayerPrefix)) localStorage.removeItem(key);
         }
+    }
+};
 
-    }).fail(function() {
-        console.log("AJAX login error");
-    }).always(function() {
-        //riattiva bottone in ogni caso
-        $(":submit").prop('disabled', false);
-    });
-
+function setActivePlayer(username) {
+    activePlayerPrefix = "MakeMore.player." + encodeURIComponent(username) + ".";
 }
 
-function register() {
+function playerExists(username) {
+    setActivePlayer(username);
+    return playerStorage.getItem("USER_username") !== null;
+}
 
-    console.log("logging in...");
-
-    $(":submit").prop('disabled', true);
-
-    var data=$('#formReg').serialize();
-    $('#print').text("Registrazione in corso");
-    $('#print').removeClass("text-danger");
-    $('#print').removeClass("text-success");
-
-    $.ajax({
-        url: 'inc/reg.inc.php',
-        type:'POST',
-        data: data,
-    }).done(function(res) {
-        
-        console.log("ajax response received");
-         
-        switch (res) {
-            //error
-        case "campivuoti":
-            $('#print').text("Inserire dei dati");
-            $('#print').addClass("text-danger");
-            $('#user').addClass("border-danger");
-            $('#pwd').addClass("border-danger");
-            $('#pwdconf').addClass("border-danger");
-            return false;
-        case "emailuserinvalidi":
-            $('#print').text("Email e user non validi");
-            $('#print').addClass("text-danger");
-            $('#email').addClass("border-danger");
-            $('#user').addClass("border-danger");
-            return false;
-        case "userinvalido":
-            $('#print').text("Username non valido");
-            $('#print').addClass("text-danger");
-            $('#user').addClass("border-danger");
-            return false;
-        case "emailinvalida":
-            $('#print').text("Email non valida");
-            $('#print').addClass("text-danger");
-            $('#email').addClass("border-danger");
-            return false;
-        case "controllapwd":
-            $('#print').text("Le password non corrispondono");
-            $('#print').addClass("text-danger");
-            $('#pwd').addClass("border-danger");
-            $('#pwdconf').addClass("border-danger");
-            return false;
-        case "usernameoccupato":
-            $('#print').text("Username già esistente");
-            $('#print').addClass("text-danger");
-            $('#user').addClass("border-danger");
-            return false;
-        case "emailgiausata":
-            $('#print').text("Questa email è stata già usata");
-            $('#print').addClass("text-danger");
-            $('#email').addClass("border-danger");
-            return false;
-        case "insertfail":
-            $('#print').text("Registrazione fallita");
-            $('#print').addClass("text-danger");
-        //success
-        case 'success':
-            $('#print').text("Registrazione effettuata con successo");
-            $('#print').addClass("text-success");
-            location.replace("login");
-            return true;
-        default:
-            alert(res);
-            break;
+function login() {
+    const username = $("#user").val().trim();
+    if (!/^[a-zA-Z0-9]+$/.test(username)) {
+        showLoginMessage("Inserire uno username valido (solo caratteri alfanumerici).", "danger");
+        return;
     }
-}).fail(function() {
-    console.log("AJAX registration error");
-}).always(function() {
-    //riattiva bottone in ogni caso
-    $(":submit").prop('disabled', false);
-});
+
+    if (playerExists(username)) {
+        if (!confirm("Vuoi continuare la partita di " + username + "?")) return;
+    } else {
+        playerStorage.setItem("USER_userid", username);
+        playerStorage.setItem("USER_username", username);
+        playerStorage.setItem("USER_patrimonio", 100);
+        playerStorage.setItem("USER_ultimoAccesso", -1);
+        playerStorage.setItem("RESOURCES", JSON.stringify(DEFAULT_RESOURCES));
+        playerStorage.setItem("PRODUCTS", JSON.stringify(DEFAULT_PRODUCTS));
+        playerStorage.setItem("BLUEPRINTS", JSON.stringify(DEFAULT_BLUEPRINTS));
+    }
+
+    localStorage.setItem("MakeMore.activePlayer", username);
+    location.replace("fabbrica/");
+}
+
+function deleteAccount() {
+    const username = $("#user").val().trim();
+    if (!/^[a-zA-Z0-9]+$/.test(username)) {
+        showLoginMessage("Inserire lo username della partita da eliminare.", "danger");
+        return;
+    }
+    if (!playerExists(username)) {
+        showLoginMessage("Non esiste una partita salvata per questo username.", "danger");
+        return;
+    }
+    if (!confirm("Eliminare definitivamente la partita di " + username + "?")) return;
+
+    playerStorage.clear();
+    if (localStorage.getItem("MakeMore.activePlayer") === username) {
+        localStorage.removeItem("MakeMore.activePlayer");
+    }
+    showLoginMessage("Partita eliminata.", "success");
+}
+
+function showLoginMessage(message, type) {
+    $("#print").text(message).removeClass("text-danger text-success").addClass("text-" + type);
 }
 
 function logoff() {
-
-    console.log("logging off...");
     saveGame();
-
-    sessionStorage.clear();
-    console.log("logoff complete, session clear");
-
-    alert("Salvataggio completato");
+    localStorage.removeItem("MakeMore.activePlayer");
     location.replace("../");
 }
 
-function downloadResources(){
-
-    console.log("ajax getting resources...");
-    var result = false;
-
-    $.ajax({
-        url: 'inc/resources.inc.php',
-        type: 'GET',
-        data: {"userid": sessionStorage.getItem("USER_userid")},
-        async: false
-    }).done(function(resources) {
-
-        sessionStorage.setItem("RESOURCES", resources);
-        //risorse in sessionStorage
-        
-        console.log("resources downloaded in sessionStorage");
-        result = true;
-
-    }).fail(function() {
-        console.log("AJAX resources error");
-    });
-    return result;
+function downloadResources() {
+    return playerStorage.getItem("RESOURCES") !== null;
 }
 
-function downloadProducts(){
-
-    console.log("ajax getting products...");
-    var result = false;
-
-    $.ajax({
-        url: 'inc/products.inc.php',
-        type: 'get',
-        data: {"userid": sessionStorage.getItem("USER_userid")},
-        async: false
-    }).done(function(products) {
-
-        sessionStorage.setItem("PRODUCTS", products);
-        //prodotti in sessionStorage
-
-        console.log("products downloaded in sessionStorage");
-        result = true;
-
-    }).fail(function() {
-        console.log("AJAX products error");
-    });
-    return result;
+function downloadProducts() {
+    return playerStorage.getItem("PRODUCTS") !== null;
 }
 
-function downloadBlueprints(){
-
-    console.log("ajax getting products composition...");
-    var result = false;
-
-    $.ajax({
-        url: 'inc/compproducts.inc.php',
-        type: 'get',
-        async: false
-    }).done(function(blueprints) {
-
-        sessionStorage.setItem("BLUEPRINTS", blueprints);
-        //prodotti in sessionStorage
-
-        console.log("products composition downloaded in sessionStorage");
-        result = true;
-
-    }).fail(function() {
-        console.log("AJAX products composition error");
-    });
-    return result;
+function downloadBlueprints() {
+    return playerStorage.getItem("BLUEPRINTS") !== null;
 }
 
 function saveGame() {
-    
-    console.log("saving progress...");
-
-    if (navigator.sendBeacon) {
-        let data=new FormData();
-        
-        //progresso risorse
-        var resourcesProgress=[];
-        for (const [res_id, res_data] of Object.entries(JSON.parse(sessionStorage.getItem("RESOURCES")))) {
-            //RESOURCES['res_id'] = res_data;
-            //res_data = ['id_ris', 'nome_ris', 'costo', 'costo_incr', 'valore', 'produzione', 'produzione_incr', 'tempo', 'magazzino', 'livello', 'progress']
-            resourcesProgress.push({ "id": parseInt(res_data["id_ris"]),"progress": parseInt(res_data["progress"])});
-        }
-
-        //progresso prodotti
-        var productsProgress=[];
-        for (const [prod_id, prod_data] of Object.entries(JSON.parse(sessionStorage.getItem("PRODUCTS")))) {
-            //prod_data = ['id_prod', 'nome_prod', 'costo_prod', 'valore_prod', 'tempo_prod', 'progress']
-            if(prod_data["progress"]>0){
-                productsProgress.push({ "id": parseInt(prod_data["id_prod"]),"progress": parseInt(prod_data["progress"])});
-            }
-        }
-
-        data.append('userid', sessionStorage.getItem("USER_userid"));
-        data.append('patrimonio', sessionStorage.getItem("USER_patrimonio"));
-        data.append('resources', JSON.stringify(resourcesProgress));
-        data.append('products', JSON.stringify(productsProgress));
-        
-        navigator.sendBeacon('inc/logout.inc.php',data);
-    }
-
-}
-
-function saveResourceUpgrade(id_ris,livello) {
-    //aggiorna/inserisce acquisto risorsa e patrimonio
-    if (navigator.sendBeacon) {
-        console.log("sending upgrading data to db for res: "+id_ris);
-        let data=new FormData();
-        data.append('userid', sessionStorage.getItem("USER_userid"));
-        data.append('patrimonio', sessionStorage.getItem("USER_patrimonio"));
-        data.append('res_id', id_ris);
-        data.append('livello', livello); //livello corrente
-        navigator.sendBeacon('inc/upgrading.inc.php',data);
-    }
-}
-
-function saveResourceSell(id_ris,magazzino) {
-    //aggiorna magazzino di una risorsa e patrimonio utente
-    if (navigator.sendBeacon) {
-        console.log("sending selling data to db for res: "+id_ris);
-        let data=new FormData();
-        data.append('userid', sessionStorage.getItem("USER_userid"));
-        data.append('patrimonio', sessionStorage.getItem("USER_patrimonio"));
-        data.append('res_id', id_ris);
-        data.append('magazzino', magazzino);//nuova quantita
-        navigator.sendBeacon('inc/selling.inc.php',data);
-    }
-}
-
-function saveResourceStock(id_ris,magazzino) {
-    //aggiorna solo magazzino di una risorsa
-    if(navigator.sendBeacon) {
-        let data=new FormData();
-        data.append('userid', sessionStorage.getItem("USER_userid"));
-        data.append('res_id', id_ris);
-        data.append('magazzino',magazzino);//magazzino corrente
-        navigator.sendBeacon('inc/addingres.inc.php',data);
-    }
-}
-
-function saveProductBuy(id_prod) {
-    //aggiorna/inserisce dati nel db anche se chiudi la pagina
-    if (navigator.sendBeacon) {
-        let data=new FormData();
-        data.append('userid', sessionStorage.getItem("USER_userid"));
-        data.append('patrimonio', sessionStorage.getItem("USER_patrimonio"));
-        data.append('prod_id', id_prod);
-        navigator.sendBeacon('inc/buyproduct.inc.php',data);
-    }    
-}
-
-function saveProductSell(id_prod) {
-    //aggiorna/inserisce dati nel db
-    if (navigator.sendBeacon) {
-        let data=new FormData();
-        data.append('userid', sessionStorage.getItem("USER_userid"));
-        data.append('patrimonio', sessionStorage.getItem("USER_patrimonio"));
-        data.append('prod_id', id_prod);
-        navigator.sendBeacon('inc/sellproduct.inc.php',data);
-    } 
-}
-
-function lastAccess(lastAccess) {
-    if (lastAccess == null) return -1;
-    return new Date(lastAccess);
-
+    playerStorage.setItem("USER_ultimoAccesso", new Date().toISOString());
 }
 
 function offlineTime(lastOnline) {
-    if(lastOnline == -1) return -1;
-    return Math.round((new Date() - new Date(lastOnline))/1000);
+    if (lastOnline == -1) return -1;
+    return Math.max(0, Math.round((new Date() - new Date(lastOnline)) / 1000));
 }
+
+const activeUsername = localStorage.getItem("MakeMore.activePlayer");
+if (activeUsername) setActivePlayer(activeUsername);
