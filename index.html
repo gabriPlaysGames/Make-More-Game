@@ -35,12 +35,9 @@
         <!--login section -->
         <div name="login" class="container-fluid text-center" style="width: max-content;">
                    
-            <form id="formLogin" method="post">
+            <form id="formLogin">
                 <div class="mt-2">
-                    <input type="text" class="form-control" placeholder="Username" id="user" name="user">
-                </div>
-                <div class="mt-2">
-                    <input type="password" class="form-control" placeholder="Password" id="pwd" name="pwd">
+                    <input type="text" class="form-control" placeholder="Username" id="user" name="user" autocomplete="username">
                 </div>
 
                 <!-- print section -->
@@ -49,18 +46,18 @@
             </form>
             
             <div class="container-fluid">
-                <button name="logbtn" class="btn btn-dark" style="width: inherit;" disabled onclick="login();">ACCEDI</button>
+                <button id="loginButton" class="btn btn-dark" style="width: inherit;" disabled onclick="login();">ACCEDI / NUOVA PARTITA</button>
             </div>
 
             <div class="mt-2">
-                Non sei registrato? <a href="registra">Clicca qui</a>
+                <button id="resetButton" class="btn btn-outline-danger" disabled onclick="deleteAccount();">ELIMINA PARTITA</button>
             </div>
             
         </div>
         <!--login section end -->
 
         <div class="text-center mt-5" style="margin-bottom: 52px">
-            <a href="regole" target="_blank">Regole di gioco</a>
+            <a href="regole/" target="_blank">Regole di gioco</a>
         </div>
     </div>
 
