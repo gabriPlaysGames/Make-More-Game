@@ -43,80 +43,104 @@ const DEFAULT_BLUEPRINTS = {
     prod_14: { res_4: 5, res_9: 10, res_13: 50 }
 };
 
-let activePlayerPrefix = "";
+const GAME_STORAGE_PREFIX = "MakeMore.game.";
 const playerStorage = {
     getItem(key) {
-        return localStorage.getItem(activePlayerPrefix + key);
+        return localStorage.getItem(GAME_STORAGE_PREFIX + key);
     },
     setItem(key, value) {
-        localStorage.setItem(activePlayerPrefix + key, value);
+        localStorage.setItem(GAME_STORAGE_PREFIX + key, value);
     },
     clear() {
         for (let index = localStorage.length - 1; index >= 0; index--) {
             const key = localStorage.key(index);
-            if (key && key.startsWith(activePlayerPrefix)) localStorage.removeItem(key);
+            if (key && key.startsWith(GAME_STORAGE_PREFIX)) localStorage.removeItem(key);
         }
     }
 };
 
-function setActivePlayer(username) {
-    activePlayerPrefix = "MakeMore.player." + encodeURIComponent(username) + ".";
+function hasGame() {
+    return playerStorage.getItem("USER_username") !== null
+        && playerStorage.getItem("RESOURCES") !== null
+        && playerStorage.getItem("PRODUCTS") !== null
+        && playerStorage.getItem("BLUEPRINTS") !== null;
 }
 
-function playerExists(username) {
-    setActivePlayer(username);
-    return playerStorage.getItem("USER_username") !== null;
+function migrateLegacyGame() {
+    const activeUsername = localStorage.getItem("MakeMore.activePlayer");
+    const legacyPlayerKeys = [];
+    for (let index = 0; index < localStorage.length; index++) {
+        const key = localStorage.key(index);
+        if (key && key.startsWith("MakeMore.player.")) legacyPlayerKeys.push(key);
+    }
+
+    if (!hasGame() && legacyPlayerKeys.length) {
+        const legacyPlayers = [...new Set(legacyPlayerKeys.map(key => {
+            const usernameKey = key.slice("MakeMore.player.".length);
+            return usernameKey.slice(0, usernameKey.lastIndexOf("."));
+        }))];
+        const selectedPlayer = activeUsername && legacyPlayers.includes(encodeURIComponent(activeUsername))
+            ? encodeURIComponent(activeUsername)
+            : legacyPlayers[0];
+        const legacyPrefix = "MakeMore.player." + selectedPlayer + ".";
+
+        for (const key of ["USER_userid", "USER_username", "USER_patrimonio", "USER_ultimoAccesso", "RESOURCES", "PRODUCTS", "BLUEPRINTS"]) {
+            const value = localStorage.getItem(legacyPrefix + key);
+            if (value !== null) playerStorage.setItem(key, value);
+        }
+    }
+
+    for (const key of legacyPlayerKeys) localStorage.removeItem(key);
+    localStorage.removeItem("MakeMore.activePlayer");
 }
 
-function login() {
-    const username = $("#user").val().trim();
-    if (!/^[a-zA-Z0-9]+$/.test(username)) {
-        showLoginMessage("Inserire uno username valido (solo caratteri alfanumerici).", "danger");
+function startGame() {
+    if (hasGame()) {
+        renderLogin();
         return;
     }
 
-    if (playerExists(username)) {
-        if (!confirm("Vuoi continuare la partita di " + username + "?")) return;
-    } else {
-        playerStorage.setItem("USER_userid", username);
-        playerStorage.setItem("USER_username", username);
-        playerStorage.setItem("USER_patrimonio", 100);
-        playerStorage.setItem("USER_ultimoAccesso", -1);
-        playerStorage.setItem("RESOURCES", JSON.stringify(DEFAULT_RESOURCES));
-        playerStorage.setItem("PRODUCTS", JSON.stringify(DEFAULT_PRODUCTS));
-        playerStorage.setItem("BLUEPRINTS", JSON.stringify(DEFAULT_BLUEPRINTS));
+    const username = $("#user").val().trim();
+    if (!username) {
+        showLoginMessage("Inserire un nome per la partita.", "danger");
+        return;
     }
 
-    localStorage.setItem("MakeMore.activePlayer", username);
+    playerStorage.setItem("USER_userid", username);
+    playerStorage.setItem("USER_username", username);
+    playerStorage.setItem("USER_patrimonio", 100);
+    playerStorage.setItem("USER_ultimoAccesso", -1);
+    playerStorage.setItem("RESOURCES", JSON.stringify(DEFAULT_RESOURCES));
+    playerStorage.setItem("PRODUCTS", JSON.stringify(DEFAULT_PRODUCTS));
+    playerStorage.setItem("BLUEPRINTS", JSON.stringify(DEFAULT_BLUEPRINTS));
+    continueGame();
+}
+
+function continueGame() {
+    if (!hasGame()) return;
     location.replace("fabbrica/");
 }
 
-function deleteAccount() {
-    const username = $("#user").val().trim();
-    if (!/^[a-zA-Z0-9]+$/.test(username)) {
-        showLoginMessage("Inserire lo username della partita da eliminare.", "danger");
-        return;
-    }
-    if (!playerExists(username)) {
-        showLoginMessage("Non esiste una partita salvata per questo username.", "danger");
-        return;
-    }
-    if (!confirm("Eliminare definitivamente la partita di " + username + "?")) return;
-
+function resetGame() {
+    if (!hasGame() || !confirm("Eliminare definitivamente la partita salvata?")) return;
     playerStorage.clear();
-    if (localStorage.getItem("MakeMore.activePlayer") === username) {
-        localStorage.removeItem("MakeMore.activePlayer");
-    }
-    showLoginMessage("Partita eliminata.", "success");
+    renderLogin();
 }
 
 function showLoginMessage(message, type) {
     $("#print").text(message).removeClass("text-danger text-success").addClass("text-" + type);
 }
 
+function renderLogin() {
+    const gameExists = hasGame();
+    $("#newGame").prop("hidden", gameExists);
+    $("#savedGame").prop("hidden", !gameExists);
+    $("#savedGameName").text(playerStorage.getItem("USER_username") || "");
+    $("#print").text("").removeClass("text-danger text-success");
+}
+
 function logoff() {
     saveGame();
-    localStorage.removeItem("MakeMore.activePlayer");
     location.replace("../");
 }
 
@@ -141,5 +165,4 @@ function offlineTime(lastOnline) {
     return Math.max(0, Math.round((new Date() - new Date(lastOnline)) / 1000));
 }
 
-const activeUsername = localStorage.getItem("MakeMore.activePlayer");
-if (activeUsername) setActivePlayer(activeUsername);
+migrateLegacyGame();

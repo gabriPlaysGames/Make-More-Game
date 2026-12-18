@@ -1,15 +1,14 @@
 $(document).ready(function() {
-    function updateButtons() {
-        const hasUsername = $('#user').val().trim() !== "";
-        $('#loginButton').prop('disabled', !hasUsername);
-        $('#resetButton').prop('disabled', !hasUsername);
+    function updateStartButton() {
+        $('#startButton').prop('disabled', $('#user').val().trim() === "");
         $('#user').removeClass("border-danger");
     }
 
-    $('#user').on('input change', updateButtons);
+    $('#user').on('input change', updateStartButton);
     $('#formLogin').on('submit', function(event) {
         event.preventDefault();
-        login();
+        startGame();
     });
-    updateButtons();
+    renderLogin();
+    updateStartButton();
 });
